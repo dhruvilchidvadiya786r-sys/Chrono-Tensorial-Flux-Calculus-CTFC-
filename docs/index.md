@@ -278,3 +278,7 @@ If that idea resonates with your problem, you are in the right place.
 
 
 
+
+
+### Quant Workflow
+- `quant_playbook.md` — finance-oriented CTFC pipeline from prices to regime features
