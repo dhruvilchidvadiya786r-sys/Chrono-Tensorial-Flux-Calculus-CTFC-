@@ -1,163 +1,76 @@
 # Chrono-Tensorial Flux Calculus (CTFC)
 
-**A geometric framework for spatiotemporal dynamics with memory, flux, and curvature**
+CTFC is a geometry-first framework for multivariate time series where dynamics are shaped by **flux**, **memory**, and **covariance curvature**.
 
----
+## Why this repository is quant-ready
 
-## Overview
+This repo now includes:
+- a stable discrete engine (`compute_ctfc_approx`) for production-style runs,
+- an end-to-end quant pipeline from price panels to CTFC features,
+- deterministic controls for reproducible research,
+- pytest coverage for the quant workflow and key API behavior.
 
-**Chrono-Tensorial Flux Calculus (CTFC)** is a general mathematical and computational framework for representing **non-Markovian spatiotemporal systems**.  
-It treats evolving covariance structures not as static objects, but as **trajectories on a flux-deformed geometric manifold**, where **temporal memory, spatial interaction, and curvature** are intrinsic.
+## Installation
 
-CTFC unifies:
-- temporal memory (Volterra-type integrals),
-- spatial flux fields (graph-based gradients),
-- covariance geometry (SPD manifolds),
-- curvature surrogates (Laplacian–covariance contractions),
+```bash
+pip install -e .
+```
 
-into a **single coherent calculus**.
+Developer setup:
 
-This repository provides:
-- 📘 **full theory documentation**
-- 🧮 **exact operator implementations**
-- 🧪 **reproducible experiments**
-- 🧠 **a stable discrete realization (CTFC≈)** suitable for real data
+```bash
+pip install -e .[dev]
+```
 
----
+## Quick start (array input)
 
-## Why CTFC?
+```python
+import numpy as np
+from ctfc.discrete.ctfc_approx import compute_ctfc_approx
 
-### The core problem
+X = np.random.randn(300, 8)
+embedding = compute_ctfc_approx(X, window=20, kappa=0.9, k_eig=2, seed=7)
+print(embedding.keys())
+```
 
-Most existing methods fail to model **temporal structure correctly**:
+## Quick start (quant pipeline)
 
-| Method | Limitation |
-|-----|-----------|
-| PCA / ICA | Static, no temporal memory |
-| Kernel methods | Geometry without dynamics |
-| DMD / Koopman | Linearized, weak nonlinearity |
-| GARCH | Scalar variance only |
-| Deep RNNs | Opaque, non-geometric |
+```python
+import pandas as pd
+from ctfc.quant import compute_quant_ctfc
 
-Real systems (markets, brains, climate, physics) exhibit:
-- long-range memory,
-- evolving correlations,
-- regime-dependent geometry,
-- structural curvature.
+prices = pd.DataFrame(
+    {
+        "asset_a": [100, 101, 102, 103, 104, 103],
+        "asset_b": [50, 50.2, 50.1, 50.4, 50.8, 50.7],
+    },
+    index=pd.date_range("2024-01-01", periods=6, freq="D"),
+)
 
-CTFC is built **specifically** to model these phenomena.
+result = compute_quant_ctfc(prices, window=3, k_eig=1, seed=42)
 
----
+# feature matrix ready for alpha / regime models
+print(result.features.head())
 
-## Core Idea (One Sentence)
+# turbulence-style scalar regime score
+print(result.regime_score.tail())
+```
 
-> **Spatiotemporal systems evolve on a flux-deformed manifold of covariance tensors, not in Euclidean feature space.**
+## Package layout
 
----
+- `ctfc/core/`: mathematical operators
+- `ctfc/discrete/`: stable finite-sample realization (`CTFC≈`)
+- `ctfc/quant/`: finance-oriented pipeline helpers
+- `ctfc/utils/`: validation and reproducibility utilities
+- `docs/`: conceptual and implementation documentation
+- `tests/`: automated test suite
 
-## Mathematical Foundations
+## Reproducibility and controls
 
-### Objects
+- all key APIs expose explicit hyperparameters,
+- random behavior is controlled by `seed`,
+- inputs are validated before the embedding is computed.
 
-- Multivariate signal:  
-  \[
-  X(t) \in \mathbb{R}^n
-  \]
+## License
 
-- Time-dependent covariance:  
-  \[
-  C(t) \in \mathcal{S}_{+}^n
-  \]
-
-- Flux field (spatial distortion):  
-  \[
-  \Psi(t) \in \mathbb{R}^n
-  \]
-
-- Integral memory:  
-  \[
-  I(t) = \int_0^t \|\Psi(s)\| ds
-  \]
-
-CTFC treats \( C(t) \) as a **metric tensor** on a chrono-manifold whose geometry evolves under flux.
-
----
-
-## Chrono-Operators
-
-CTFC introduces **chrono-operators**, which generalize classical statistics:
-
-| Operator | Meaning |
-|-------|--------|
-| Flux \( \Psi(t) \) | Spatial interaction / information flow |
-| Memory \( I(t) \) | Non-Markovian persistence |
-| Chrono-Derivative | Flux-weighted temporal response |
-| Chrono-Trace | Flux-amplified variance |
-| Chrono-Contraction | Energy contraction |
-| Curvature Surrogate | Geometry × memory coupling |
-| Flux-Scaled Eigenmodes | Spectral deformation |
-
-All operators are:
-- bounded,
-- interpretable,
-- numerically stable,
-- discretely realizable.
-
----
-
-## CTFC Embedding
-
-The **CTFC embedding** aggregates invariant quantities:
-
-\[
-E(t) =
-\big[
-I(t),
-\|\Psi(t)\|,
-\mathrm{Trace}_{\text{chrono}}(C),
-\mathrm{Contract}_{\text{chrono}}(C),
-\Phi_{\text{cd}}(t),
-R_{\text{approx}}(t),
-\lambda'_1(t),\dots
-\big]
-\]
-
-This yields a **low-dimensional manifold embedding** that preserves:
-- temporal continuity,
-- geometric structure,
-- regime transitions.
-
----
-
-## CTFC≈ : Stable Discrete Realization
-
-The continuous CTFC equations are defined on function spaces.  
-Real data is **finite, noisy, and discrete**.
-
-**CTFC≈** is a carefully designed discrete surrogate that:
-- preserves algebraic structure,
-- controls variance,
-- guarantees boundedness,
-- is reproducible on real datasets.
-
-It replaces:
-- Volterra integrals → EWMA memory
-- infinitesimal derivatives → finite differences
-- continuous Laplacians → graph kernels
-
-without breaking the geometry.
-
----
-
-## Repository Structure
-
-```text
-chrono-tensorial-flux/
-├── ctfc/               # Core library (operators & embeddings)
-├── docs/               # Full theory documentation
-├── experiments/        # Synthetic + real-world validation
-├── tests/              # Theorem-level tests
-├── notebooks/          # Tutorials & intuition
-├── paper/              # Reference paper
-└── reproducibility/    # Deterministic experiments
-
+MIT

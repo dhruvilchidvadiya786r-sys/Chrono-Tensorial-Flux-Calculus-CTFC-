@@ -184,7 +184,7 @@ def ctfc_embedding(
     # --------------------------------------------------------
     # Step 4: Chrono-derivative
     # --------------------------------------------------------
-    phi_cd = chrono_derivative_series(C_seq, Psi, scale="linear")
+    phi_cd = chrono_derivative_series(C_seq, Psi, scale=scale)
 
     # --------------------------------------------------------
     # Step 5: Trace-based invariants

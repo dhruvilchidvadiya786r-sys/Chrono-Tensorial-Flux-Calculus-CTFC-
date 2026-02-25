@@ -91,7 +91,7 @@ from ctfc.geometry.similarity import (
 )
 
 from ctfc.geometry.laplacian import (
-    graph_laplacian,
+    laplacian_from_distance,
 )
 
 # ============================================================
@@ -104,6 +104,14 @@ from ctfc.utils.validation import (
 
 from ctfc.utils.reproducibility import (
     set_global_seed,
+)
+
+
+from ctfc.quant.pipeline import (
+    QuantCTFCResult,
+    compute_quant_ctfc,
+    compute_regime_score,
+    prices_to_log_returns,
 )
 
 # ============================================================
@@ -145,7 +153,13 @@ __all__ = [
 
     # geometry (advanced)
     "correlation_similarity",
-    "graph_laplacian",
+    "laplacian_from_distance",
+
+    # quant workflows
+    "QuantCTFCResult",
+    "compute_quant_ctfc",
+    "compute_regime_score",
+    "prices_to_log_returns",
 
     # utils
     "validate_inputs",
